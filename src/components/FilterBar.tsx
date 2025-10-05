@@ -8,12 +8,13 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
+import { Filters } from "@/types";
 
 interface FilterBarProps {
-  onFilterChange?: (filters: Record<string, string>) => void;
+  onFiltersChange?: (filters: Filters) => void;
 }
 
-export function FilterBar({ onFilterChange }: FilterBarProps) {
+export function FilterBar({ onFiltersChange }: FilterBarProps) {
   const [filters, setFilters] = useState({
     ano: "2024",
     mes: "todos",
@@ -21,10 +22,33 @@ export function FilterBar({ onFilterChange }: FilterBarProps) {
     fabricante: "todos",
   });
 
+  // Converter filtros para o formato da API
+  const convertToApiFilters = (uiFilters: Record<string, string>): Filters => {
+    const apiFilters: Filters = {};
+    
+    if (uiFilters.ano !== "todos") {
+      apiFilters.ano = parseInt(uiFilters.ano);
+    }
+    
+    if (uiFilters.mes !== "todos") {
+      apiFilters.mes = parseInt(uiFilters.mes);
+    }
+    
+    if (uiFilters.uf !== "todos") {
+      apiFilters.uf = uiFilters.uf;
+    }
+    
+    if (uiFilters.fabricante !== "todos") {
+      apiFilters.fabricante = uiFilters.fabricante;
+    }
+    
+    return apiFilters;
+  };
+
   const handleFilterChange = (key: string, value: string) => {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
-    onFilterChange?.(newFilters);
+    onFiltersChange?.(convertToApiFilters(newFilters));
   };
 
   const handleReset = () => {
@@ -35,7 +59,7 @@ export function FilterBar({ onFilterChange }: FilterBarProps) {
       fabricante: "todos",
     };
     setFilters(resetFilters);
-    onFilterChange?.(resetFilters);
+    onFiltersChange?.(convertToApiFilters(resetFilters));
   };
 
   return (
