@@ -8,13 +8,12 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
-import { Filters } from "@/types";
 
 interface FilterBarProps {
-  onFiltersChange?: (filters: Filters) => void;
+  onFilterChange?: (filters: Record<string, string>) => void;
 }
 
-export function FilterBar({ onFiltersChange }: FilterBarProps) {
+export function FilterBar({ onFilterChange }: FilterBarProps) {
   const [filters, setFilters] = useState({
     ano: "2024",
     mes: "todos",
@@ -22,33 +21,10 @@ export function FilterBar({ onFiltersChange }: FilterBarProps) {
     fabricante: "todos",
   });
 
-  // Converter filtros para o formato da API
-  const convertToApiFilters = (uiFilters: Record<string, string>): Filters => {
-    const apiFilters: Filters = {};
-    
-    if (uiFilters.ano !== "todos") {
-      apiFilters.ano = parseInt(uiFilters.ano);
-    }
-    
-    if (uiFilters.mes !== "todos") {
-      apiFilters.mes = parseInt(uiFilters.mes);
-    }
-    
-    if (uiFilters.uf !== "todos") {
-      apiFilters.uf = uiFilters.uf;
-    }
-    
-    if (uiFilters.fabricante !== "todos") {
-      apiFilters.fabricante = uiFilters.fabricante;
-    }
-    
-    return apiFilters;
-  };
-
   const handleFilterChange = (key: string, value: string) => {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
-    onFiltersChange?.(convertToApiFilters(newFilters));
+    onFilterChange?.(newFilters);
   };
 
   const handleReset = () => {
@@ -59,16 +35,14 @@ export function FilterBar({ onFiltersChange }: FilterBarProps) {
       fabricante: "todos",
     };
     setFilters(resetFilters);
-    onFiltersChange?.(convertToApiFilters(resetFilters));
+    onFilterChange?.(resetFilters);
   };
 
   return (
     <div className="bg-gradient-card border border-border rounded-lg p-4 shadow-md">
       <div className="flex flex-wrap gap-4 items-end">
         <div className="flex-1 min-w-[200px]">
-          <label className="text-sm font-medium text-foreground mb-2 block">
-            Ano
-          </label>
+          <label className="text-sm font-medium text-foreground mb-2 block">Ano</label>
           <Select value={filters.ano} onValueChange={(v) => handleFilterChange("ano", v)}>
             <SelectTrigger>
               <SelectValue />
@@ -84,9 +58,7 @@ export function FilterBar({ onFiltersChange }: FilterBarProps) {
         </div>
 
         <div className="flex-1 min-w-[200px]">
-          <label className="text-sm font-medium text-foreground mb-2 block">
-            Mês
-          </label>
+          <label className="text-sm font-medium text-foreground mb-2 block">Mês</label>
           <Select value={filters.mes} onValueChange={(v) => handleFilterChange("mes", v)}>
             <SelectTrigger>
               <SelectValue />
@@ -110,9 +82,7 @@ export function FilterBar({ onFiltersChange }: FilterBarProps) {
         </div>
 
         <div className="flex-1 min-w-[200px]">
-          <label className="text-sm font-medium text-foreground mb-2 block">
-            UF
-          </label>
+          <label className="text-sm font-medium text-foreground mb-2 block">UF</label>
           <Select value={filters.uf} onValueChange={(v) => handleFilterChange("uf", v)}>
             <SelectTrigger>
               <SelectValue />
@@ -134,9 +104,7 @@ export function FilterBar({ onFiltersChange }: FilterBarProps) {
         </div>
 
         <div className="flex-1 min-w-[200px]">
-          <label className="text-sm font-medium text-foreground mb-2 block">
-            Fabricante
-          </label>
+          <label className="text-sm font-medium text-foreground mb-2 block">Fabricante</label>
           <Select value={filters.fabricante} onValueChange={(v) => handleFilterChange("fabricante", v)}>
             <SelectTrigger>
               <SelectValue />
@@ -151,12 +119,7 @@ export function FilterBar({ onFiltersChange }: FilterBarProps) {
           </Select>
         </div>
 
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleReset}
-          title="Resetar filtros"
-        >
+        <Button variant="outline" size="icon" onClick={handleReset} title="Resetar filtros">
           <RotateCcw className="h-4 w-4" />
         </Button>
       </div>

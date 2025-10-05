@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FilterBar } from "@/components/FilterBar";
+import FilterBar from "@/components/FilterBar";
 import {
   Table,
   TableBody,

@@ -11,14 +11,6 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { generateFabricanteData } from "@/lib/mockData";
 
 export default function Fabricantes() {
@@ -27,82 +19,94 @@ export default function Fabricantes() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">Análise por Fabricante</h1>
+        <h1 className="text-3xl font-bold text-foreground mb-2">Fabricantes</h1>
         <p className="text-muted-foreground">
-          Comparativo de doses e eventos adversos por fabricante
+          Análise de desempenho por fabricante de vacinas
         </p>
       </div>
 
       <FilterBar />
 
-      <Card className="shadow-lg border-0">
-        <CardHeader>
-          <CardTitle className="text-foreground">Doses por Fabricante</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={fabricanteData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis dataKey="nome" stroke="hsl(var(--muted-foreground))" />
-              <YAxis stroke="hsl(var(--muted-foreground))" />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: "var(--radius)",
-                }}
-              />
-              <Legend />
-              <Bar dataKey="distribuidas" fill="hsl(var(--primary))" name="Distribuídas" />
-              <Bar dataKey="aplicadas" fill="hsl(var(--secondary))" name="Aplicadas" />
-            </BarChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
+      <div className="grid md:grid-cols-2 gap-6">
+        <Card className="shadow-lg border-0">
+          <CardHeader>
+            <CardTitle className="text-foreground">Distribuição por Fabricante</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={fabricanteData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="nome" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="distribuidas" fill="#8884d8" name="Distribuídas" />
+                <Bar dataKey="aplicadas" fill="#82ca9d" name="Aplicadas" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-lg border-0">
+          <CardHeader>
+            <CardTitle className="text-foreground">Eficiência por Fabricante</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={fabricanteData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="nome" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="eficiencia" fill="#ffc658" name="Eficiência (%)" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card className="shadow-lg border-0">
         <CardHeader>
-          <CardTitle className="text-foreground">Eficiência e ESAVI por Fabricante</CardTitle>
+          <CardTitle className="text-foreground">Resumo Detalhado</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Fabricante</TableHead>
-                <TableHead className="text-right">Distribuídas</TableHead>
-                <TableHead className="text-right">Aplicadas</TableHead>
-                <TableHead className="text-right">Eficiência</TableHead>
-                <TableHead className="text-right">ESAVI Total</TableHead>
-                <TableHead className="text-right">Taxa (por 100k)</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {fabricanteData.map((fab) => (
-                <TableRow key={fab.id}>
-                  <TableCell className="font-medium">{fab.nome}</TableCell>
-                  <TableCell className="text-right">
-                    {(fab.distribuidas / 1000000).toFixed(1)}M
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {(fab.aplicadas / 1000000).toFixed(1)}M
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <span className="font-semibold text-secondary">
-                      {fab.eficiencia}%
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {fab.esavi.toLocaleString('pt-BR')}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <span className="text-warning font-medium">
+          <div className="space-y-4">
+            {fabricanteData.map((fab) => (
+              <div key={fab.id} className="p-4 bg-muted/30 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">{fab.nome}</h3>
+                  <div className="text-sm text-muted-foreground">ID: {fab.id}</div>
+                </div>
+                <div className="grid md:grid-cols-4 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {(fab.distribuidas / 1000000).toFixed(1)}M
+                    </div>
+                    <div className="text-sm text-muted-foreground">Distribuídas</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-600">
+                      {(fab.aplicadas / 1000000).toFixed(1)}M
+                    </div>
+                    <div className="text-sm text-muted-foreground">Aplicadas</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-purple-600">
+                      {fab.eficiencia.toFixed(1)}%
+                    </div>
+                    <div className="text-sm text-muted-foreground">Eficiência</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-orange-600">
                       {fab.taxaEsavi}
-                    </span>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                    </div>
+                    <div className="text-sm text-muted-foreground">ESAVI/100k</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     </div>

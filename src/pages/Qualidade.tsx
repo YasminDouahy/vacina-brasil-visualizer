@@ -8,95 +8,107 @@ export default function Qualidade() {
     { campo: "Sexo", completude: 96.8, status: "Excelente" },
     { campo: "Município", completude: 88.5, status: "Regular" },
     { campo: "Data de Vacinação", completude: 99.1, status: "Excelente" },
-    { campo: "Fabricante", completude: 97.3, status: "Excelente" },
-    { campo: "Lote", completude: 85.2, status: "Regular" },
+    { campo: "Lote da Vacina", completude: 92.3, status: "Boa" },
+    { campo: "Fabricante", completude: 98.7, status: "Excelente" },
+    { campo: "Dose", completude: 95.4, status: "Boa" },
+    { campo: "Profissional", completude: 89.1, status: "Regular" },
   ];
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Excelente":
-        return "text-secondary";
-      case "Boa":
-        return "text-info";
-      case "Regular":
-        return "text-warning";
-      default:
-        return "text-destructive";
-    }
-  };
+  const overallQuality = qualityMetrics.reduce((acc, metric) => acc + metric.completude, 0) / qualityMetrics.length;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">Qualidade dos Dados</h1>
         <p className="text-muted-foreground">
-          Avaliação da completude e consistência dos dados
+          Análise da completude e qualidade dos dados de vacinação
         </p>
       </div>
 
       <FilterBar />
 
-      <Card className="shadow-lg border-0">
-        <CardHeader>
-          <CardTitle className="text-foreground">Completude dos Dados</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {qualityMetrics.map((metric) => (
-            <div key={metric.campo} className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="font-medium text-foreground">{metric.campo}</span>
-                  <span className={`text-sm font-semibold ${getStatusColor(metric.status)}`}>
-                    {metric.status}
-                  </span>
-                </div>
-                <span className="text-sm font-medium text-muted-foreground">
-                  {metric.completude}%
-                </span>
+      <div className="grid md:grid-cols-3 gap-6">
+        <Card className="shadow-lg border-0">
+          <CardHeader>
+            <CardTitle className="text-foreground">Qualidade Geral</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-center">
+              <div className="text-4xl font-bold text-foreground mb-2">
+                {overallQuality.toFixed(1)}%
               </div>
-              <Progress value={metric.completude} className="h-2" />
+              <Progress value={overallQuality} className="h-2" />
+              <div className="text-sm text-muted-foreground mt-2">
+                Completude média dos dados
+              </div>
             </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="shadow-lg border-0">
-          <CardHeader>
-            <CardTitle className="text-foreground text-base">Registros Válidos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold text-secondary">92.4%</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              De 420M registros totais
-            </p>
           </CardContent>
         </Card>
 
         <Card className="shadow-lg border-0">
           <CardHeader>
-            <CardTitle className="text-foreground text-base">Inconsistências</CardTitle>
+            <CardTitle className="text-foreground">Campos Excelentes</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-warning">31.8M</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Requerem revisão manual
-            </p>
+            <div className="text-center">
+              <div className="text-4xl font-bold text-green-600 mb-2">
+                {qualityMetrics.filter(m => m.status === "Excelente").length}
+              </div>
+              <div className="text-sm text-muted-foreground">
+                Campos com completude ≥ 95%
+              </div>
+            </div>
           </CardContent>
         </Card>
 
         <Card className="shadow-lg border-0">
           <CardHeader>
-            <CardTitle className="text-foreground text-base">Última Atualização</CardTitle>
+            <CardTitle className="text-foreground">Campos Críticos</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-info">Hoje</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              10/03/2025 - 08:30
-            </p>
+            <div className="text-center">
+              <div className="text-4xl font-bold text-red-600 mb-2">
+                {qualityMetrics.filter(m => m.status === "Regular").length}
+              </div>
+              <div className="text-sm text-muted-foreground">
+                Campos com completude &lt; 90%
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
+
+      <Card className="shadow-lg border-0">
+        <CardHeader>
+          <CardTitle className="text-foreground">Detalhamento por Campo</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {qualityMetrics.map((metric) => (
+              <div key={metric.campo} className="p-4 bg-muted/30 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="font-medium">{metric.campo}</div>
+                  <div className={`px-2 py-1 rounded text-xs font-medium ${
+                    metric.status === "Excelente" 
+                      ? "bg-green-100 text-green-800" 
+                      : metric.status === "Boa"
+                      ? "bg-blue-100 text-blue-800"
+                      : "bg-red-100 text-red-800"
+                  }`}>
+                    {metric.status}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Progress value={metric.completude} className="flex-1 h-2" />
+                  <div className="text-sm font-medium text-foreground">
+                    {metric.completude.toFixed(1)}%
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

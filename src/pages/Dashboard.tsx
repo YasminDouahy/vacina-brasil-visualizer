@@ -1,70 +1,46 @@
 import { useState, useEffect } from "react";
-import { FilterBar } from "@/components/FilterBar";
-import { Kpis } from "@/components/Kpis";
-import { TimeSeries } from "@/components/TimeSeries";
-import { RankingTable } from "@/components/RankingTable";
-import { getOverview, getTimeseries, getRankingUfs } from "@/lib/api";
-import { Overview, TimePoint, RankingUf, Filters } from "@/types";
+import FilterBar from "@/components/FilterBar";
+import Kpis from "@/components/Kpis";
+import TimeSeries from "@/components/TimeSeries";
+import RankingTable from "@/components/RankingTable";
+import { generateMonthlyData, generateStateData } from "@/lib/mockData";
 
 export default function Dashboard() {
-  // Estados para os dados da API
-  const [overviewData, setOverviewData] = useState<Overview | null>(null);
-  const [timeseriesData, setTimeseriesData] = useState<TimePoint[] | null>(null);
-  const [rankingData, setRankingData] = useState<RankingUf[] | null>(null);
-  
-  // Estados de carregamento
-  const [overviewLoading, setOverviewLoading] = useState(false);
-  const [timeseriesLoading, setTimeseriesLoading] = useState(false);
-  const [rankingLoading, setRankingLoading] = useState(false);
-  
-  // Estados de erro
-  const [overviewError, setOverviewError] = useState<string | null>(null);
-  const [timeseriesError, setTimeseriesError] = useState<string | null>(null);
-  const [rankingError, setRankingError] = useState<string | null>(null);
+  const [monthlyData, setMonthlyData] = useState(generateMonthlyData());
+  const [stateData, setStateData] = useState(generateStateData());
 
-  // Função para carregar dados
-  const loadData = async (filters: Filters = {}) => {
-    try {
-      // Carregar overview
-      setOverviewLoading(true);
-      setOverviewError(null);
-      const overview = await getOverview(filters);
-      setOverviewData(overview);
-    } catch (error) {
-      setOverviewError(error instanceof Error ? error.message : 'Erro ao carregar dados de overview');
-    } finally {
-      setOverviewLoading(false);
-    }
+  // Calcular KPIs totais
+  const totalDistribuidas = stateData.reduce((sum, state) => sum + state.distribuidas, 0);
+  const totalAplicadas = stateData.reduce((sum, state) => sum + state.aplicadas, 0);
+  const eficienciaGeral = ((totalAplicadas / totalDistribuidas) * 100).toFixed(1);
+  const totalEsavi = stateData.reduce((sum, state) => sum + Math.floor(Math.random() * 1000), 0);
 
-    try {
-      // Carregar série temporal
-      setTimeseriesLoading(true);
-      setTimeseriesError(null);
-      const timeseries = await getTimeseries(filters);
-      setTimeseriesData(timeseries);
-    } catch (error) {
-      setTimeseriesError(error instanceof Error ? error.message : 'Erro ao carregar série temporal');
-    } finally {
-      setTimeseriesLoading(false);
-    }
-
-    try {
-      // Carregar ranking
-      setRankingLoading(true);
-      setRankingError(null);
-      const ranking = await getRankingUfs(filters);
-      setRankingData(ranking);
-    } catch (error) {
-      setRankingError(error instanceof Error ? error.message : 'Erro ao carregar ranking');
-    } finally {
-      setRankingLoading(false);
-    }
+  const kpisData = {
+    distribuídas: totalDistribuidas,
+    aplicadas: totalAplicadas,
+    eficiência: parseFloat(eficienciaGeral),
+    esavi: totalEsavi,
   };
 
-  // Carregar dados iniciais
-  useEffect(() => {
-    loadData();
-  }, []);
+  // Converter dados mensais para o formato esperado pelo TimeSeries
+  const timeseriesData = monthlyData.map((item, index) => ({
+    ano: 2021,
+    mês: index + 1,
+    uf: 'BR',
+    distribuídas: item.distribuidas,
+    aplicadas: item.aplicadas,
+    eficiência: ((item.aplicadas / item.distribuidas) * 100),
+    esavi: item.esavi,
+  }));
+
+  // Converter dados dos estados para o formato esperado pelo RankingTable
+  const rankingData = stateData.map(state => ({
+    uf: state.uf,
+    nome: state.nome,
+    distribuídas: state.distribuidas,
+    aplicadas: state.aplicadas,
+    eficiência: state.eficiencia,
+  }));
 
   return (
     <div className="space-y-6">
@@ -75,25 +51,13 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <FilterBar onFiltersChange={loadData} />
+      <FilterBar />
 
-      <Kpis 
-        data={overviewData} 
-        loading={overviewLoading} 
-        error={overviewError} 
-      />
+      <Kpis data={kpisData} />
 
-      <TimeSeries 
-        data={timeseriesData} 
-        loading={timeseriesLoading} 
-        error={timeseriesError} 
-      />
+      <TimeSeries data={timeseriesData} />
 
-      <RankingTable 
-        data={rankingData} 
-        loading={rankingLoading} 
-        error={rankingError} 
-      />
+      <RankingTable data={rankingData} />
     </div>
   );
 }

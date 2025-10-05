@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FilterBar } from "@/components/FilterBar";
+import FilterBar from "@/components/FilterBar";
 import {
   BarChart,
   Bar,
@@ -8,18 +8,11 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  Legend,
   ResponsiveContainer,
 } from "recharts";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { generateEsaviData } from "@/lib/mockData";
 import { Badge } from "@/components/ui/badge";
+import { generateEsaviData } from "@/lib/mockData";
 
 export default function Esavi() {
   const [esaviData] = useState(generateEsaviData());
@@ -27,83 +20,80 @@ export default function Esavi() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">Eventos Adversos (ESAVI)</h1>
+        <h1 className="text-3xl font-bold text-foreground mb-2">Eventos Adversos</h1>
         <p className="text-muted-foreground">
-          Análise de eventos adversos pós-vacinação
+          Monitoramento de eventos adversos pós-vacinação (ESAVI)
         </p>
       </div>
 
       <FilterBar />
 
-      <Card className="shadow-lg border-0">
-        <CardHeader>
-          <CardTitle className="text-foreground">Eventos Adversos por Tipo</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={esaviData} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis type="number" stroke="hsl(var(--muted-foreground))" />
-              <YAxis dataKey="tipo" type="category" stroke="hsl(var(--muted-foreground))" width={120} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: "var(--radius)",
-                }}
-              />
-              <Bar dataKey="total" fill="hsl(var(--accent))" name="Total de Eventos" />
-            </BarChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
+      <div className="grid md:grid-cols-2 gap-6">
+        <Card className="shadow-lg border-0">
+          <CardHeader>
+            <CardTitle className="text-foreground">Distribuição por Tipo de ESAVI</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={esaviData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="tipo" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="total" fill="#8884d8" name="Total" />
+                <Bar dataKey="leves" fill="#82ca9d" name="Leves" />
+                <Bar dataKey="graves" fill="#ffc658" name="Graves" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-lg border-0">
+          <CardHeader>
+            <CardTitle className="text-foreground">Resumo dos ESAVI</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {esaviData.map((item) => (
+                <div key={item.tipo} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                  <div>
+                    <div className="font-medium">{item.tipo}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {item.total.toLocaleString()} casos totais
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Badge variant="secondary" className="bg-green-100 text-green-800">
+                      {item.leves.toLocaleString()} leves
+                    </Badge>
+                    <Badge variant="destructive">
+                      {item.graves.toLocaleString()} graves
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card className="shadow-lg border-0">
         <CardHeader>
-          <CardTitle className="text-foreground">Detalhamento por Gravidade</CardTitle>
+          <CardTitle className="text-foreground">Taxa de ESAVI por 100k Doses</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Tipo de Evento</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Leves</TableHead>
-                <TableHead className="text-right">Graves</TableHead>
-                <TableHead className="text-right">% Graves</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {esaviData.map((item) => {
-                const percentGraves = ((item.graves / item.total) * 100).toFixed(1);
-                return (
-                  <TableRow key={item.tipo}>
-                    <TableCell className="font-medium">{item.tipo}</TableCell>
-                    <TableCell className="text-right">
-                      {item.total.toLocaleString('pt-BR')}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <span className="text-muted-foreground">
-                        {item.leves.toLocaleString('pt-BR')}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <span className="text-destructive font-medium">
-                        {item.graves.toLocaleString('pt-BR')}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Badge
-                        variant={parseFloat(percentGraves) > 10 ? "destructive" : "secondary"}
-                      >
-                        {percentGraves}%
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          <div className="grid md:grid-cols-4 gap-4">
+            {esaviData.slice(0, 4).map((item) => (
+              <div key={item.tipo} className="text-center p-4 bg-muted/30 rounded-lg">
+                <div className="text-2xl font-bold text-foreground">
+                  {((item.total / 100000) * 100).toFixed(2)}
+                </div>
+                <div className="text-sm text-muted-foreground">{item.tipo}</div>
+                <div className="text-xs text-muted-foreground">por 100k doses</div>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     </div>
