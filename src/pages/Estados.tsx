@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import FilterBar from "@/components/FilterBar";
+import { FilterBar } from "@/components/FilterBar";
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { generateStateData } from "@/lib/mockData";
 
-export default function Estados() {
+export function Estados() {
   const [stateData] = useState(generateStateData());
 
   return (

@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import FilterBar from "@/components/FilterBar";
-import Kpis from "@/components/Kpis";
-import TimeSeries from "@/components/TimeSeries";
-import RankingTable from "@/components/RankingTable";
+import { FilterBar } from "@/components/FilterBar";
+import { Kpis } from "@/components/Kpis";
+import { TimeSeries } from "@/components/TimeSeries";
+import { RankingTable } from "@/components/RankingTable";
 import { generateMonthlyData, generateStateData } from "@/lib/mockData";
 
-export default function Dashboard() {
+export function Dashboard() {
   const [monthlyData, setMonthlyData] = useState(generateMonthlyData());
   const [stateData, setStateData] = useState(generateStateData());
 

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageSquare } from "lucide-react";
 
-export default function Chat() {
+export function Chat() {
   return (
     <div className="space-y-6">
       <div>

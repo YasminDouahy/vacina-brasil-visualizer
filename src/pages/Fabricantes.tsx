@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { generateFabricanteData } from "@/lib/mockData";
 
-export default function Fabricantes() {
+export function Fabricantes() {
   const [fabricanteData] = useState(generateFabricanteData());
 
   return (

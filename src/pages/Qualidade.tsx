@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { FilterBar } from "@/components/FilterBar";
 
-export default function Qualidade() {
+export function Qualidade() {
   const qualityMetrics = [
     { campo: "Idade", completude: 94.2, status: "Boa" },
     { campo: "Sexo", completude: 96.8, status: "Excelente" },

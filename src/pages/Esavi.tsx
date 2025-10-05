@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import FilterBar from "@/components/FilterBar";
+import { FilterBar } from "@/components/FilterBar";
 import {
   BarChart,
   Bar,
@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { generateEsaviData } from "@/lib/mockData";
 
-export default function Esavi() {
+export function Esavi() {
   const [esaviData] = useState(generateEsaviData());
 
   return (

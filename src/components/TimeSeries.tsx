@@ -1,7 +1,7 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { TimePoint } from "@/types";
 
-export default function TimeSeries({ data = [] }: { data?: TimePoint[] }) {
+export function TimeSeries({ data = [] }: { data?: TimePoint[] }) {
   if (!data || !data.length) {
     return (
       <div className="w-full h-80 rounded-2xl border p-4 flex items-center justify-center">

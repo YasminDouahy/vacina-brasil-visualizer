@@ -1,6 +1,6 @@
 import { RankingUf } from "@/types";
 
-export default function RankingTable({ data }: { data?: RankingUf[] }) {
+export function RankingTable({ data }: { data?: RankingUf[] }) {
   if (!data || !data.length) {
     return (
       <div className="rounded-2xl border p-4">

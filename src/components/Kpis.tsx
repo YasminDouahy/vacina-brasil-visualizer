@@ -1,6 +1,6 @@
 import { Overview } from "@/types";
 
-export default function Kpis({ data }: { data?: Overview }) {
+export function Kpis({ data }: { data?: Overview }) {
   const k = data ?? { distribuídas: 0, aplicadas: 0, eficiência: 0, esavi: 0 };
   const items = [
     { 

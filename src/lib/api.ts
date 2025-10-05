@@ -3,13 +3,13 @@ import { Overview, TimePoint, RankingUf, Filters, ApiResponse } from '@/types';
 const API_BASE_URL = 'http://localhost:8000';
 
 // Função auxiliar para fazer requisições HTTP
-async function fetchApi<T>(endpoint: string, params?: Record<string, any>): Promise<T> {
+async function fetchApi<T>(endpoint: string, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
   const url = new URL(`${API_BASE_URL}${endpoint}`);
-  
+
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null) {
-        url.searchParams.append(key, value.toString());
+        url.searchParams.append(key, String(value));
       }
     });
   }
@@ -36,7 +36,7 @@ async function fetchApi<T>(endpoint: string, params?: Record<string, any>): Prom
 
 // Buscar dados de overview (KPIs)
 export async function getOverview(filters: Filters = {}): Promise<Overview> {
-  const params: Record<string, any> = {};
+  const params: Record<string, string | number | boolean | undefined> = {};
   
   if (filters.ano) params.ano = filters.ano;
   if (filters.mes) params.mes = filters.mes;
@@ -48,7 +48,7 @@ export async function getOverview(filters: Filters = {}): Promise<Overview> {
 
 // Buscar série temporal
 export async function getTimeseries(filters: Filters = {}): Promise<TimePoint[]> {
-  const params: Record<string, any> = {};
+  const params: Record<string, string | number | boolean | undefined> = {};
   
   if (filters.ano) params.ano = filters.ano;
   if (filters.mes) params.mes = filters.mes;
@@ -60,7 +60,7 @@ export async function getTimeseries(filters: Filters = {}): Promise<TimePoint[]>
 
 // Buscar ranking de UFs
 export async function getRankingUfs(filters: Filters = {}): Promise<RankingUf[]> {
-  const params: Record<string, any> = {};
+  const params: Record<string, string | number | boolean | undefined> = {};
   
   if (filters.ano) params.ano = filters.ano;
   if (filters.mes) params.mes = filters.mes;
