@@ -6,8 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Dashboard } from "./pages/Dashboard";
-import { Estados } from "./pages/Estados";
-import { Fabricantes } from "./pages/Fabricantes";
+import { Aplicacao } from "./pages/Aplicacao";
+import { Distribuicao } from "./pages/Distribuicao";
 import { Esavi } from "./pages/Esavi";
 import { Qualidade } from "./pages/Qualidade";
 import { Chat } from "./pages/Chat";
@@ -36,8 +36,8 @@ export function App() {
                 <main className="flex-1 p-6">
                   <Routes>
                     <Route path="/" element={<Dashboard />} />
-                    <Route path="/estados" element={<Estados />} />
-                    <Route path="/fabricantes" element={<Fabricantes />} />
+                    <Route path="/aplicacao" element={<Aplicacao />} />
+                    <Route path="/distribuicao" element={<Distribuicao />} />
                     <Route path="/esavi" element={<Esavi />} />
                     <Route path="/qualidade" element={<Qualidade />} />
                     <Route path="/chat" element={<Chat />} />

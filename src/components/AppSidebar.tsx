@@ -1,8 +1,8 @@
 import { NavLink } from "react-router-dom";
 import { 
   LayoutDashboard, 
-  Map, 
-  Pill, 
+  Syringe,
+  Package,
   AlertTriangle, 
   Database, 
   MessageSquare, 
@@ -22,8 +22,8 @@ import {
 
 const menuItems = [
   { title: "Dashboard Geral", url: "/", icon: LayoutDashboard },
-  { title: "Estados & Municípios", url: "/estados", icon: Map },
-  { title: "Fabricantes", url: "/fabricantes", icon: Pill },
+  { title: "Aplicação", url: "/aplicacao", icon: Syringe },
+  { title: "Distribuição", url: "/distribuicao", icon: Package },
   { title: "Eventos Adversos", url: "/esavi", icon: AlertTriangle },
   { title: "Qualidade dos Dados", url: "/qualidade", icon: Database },
   { title: "Pergunte aos Dados", url: "/chat", icon: MessageSquare },
